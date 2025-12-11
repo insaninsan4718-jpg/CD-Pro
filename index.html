@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CD PRO | Structural Crack Analytics</title>
+    <!-- Preload fonts for premium feel, fallback to system fonts if offline -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&family=Inter:wght@400;500;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Precision Structural Crack Analytics for Modern Civil Engineering">
+</head>
+
+<body>
+
+    <!-- HERO / LANDING -->
+    <header class="app-header">
+        <div class="logo-area">
+            <div class="icon-box">
+                <svg viewBox="0 0 24 24" fill="none" class="tech-icon">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <h1>CD PRO <span class="version">v2.5.4</span></h1>
+        </div>
+        <nav class="status-bar">
+            <span class="status-item"><span class="dot active"></span> SYSTEM READY</span>
+            <span class="status-item">CALIBRATED: <span id="current-date">--</span></span>
+        </nav>
+    </header>
+
+    <main class="main-interface">
+
+        <section class="hero-panel">
+            <h2 class="hero-title">CONCRETE CRACK<br>FORENSICS SCANNER</h2>
+            <p class="hero-subtitle">Advanced Structural Microfracture & Crack Analytics</p>
+            <div class="grid-bg"></div>
+        </section>
+
+        <section class="workspace" id="scan-workspace">
+
+            <!-- CONTROLS -->
+            <div class="control-deck">
+                <div class="mode-switch">
+                    <button id="btn-camera" class="mode-btn active" onclick="app.setMode('camera')">
+                        <span class="icon">📷</span> LIVE OPTICS
+                    </button>
+                    <button id="btn-upload" class="mode-btn" onclick="app.setMode('upload')">
+                        <span class="icon">📁</span> UPLOAD SOURCE
+                    </button>
+                </div>
+
+                <input type="file" id="file-input" accept="image/*" hidden>
+
+                <div class="action-dock">
+                    <button id="btn-scan" class="action-main" onclick="app.startScan()">
+                        <span class="laser-line"></span>
+                        INITIATE SCAN SEQUENCE
+                    </button>
+                </div>
+            </div>
+
+            <!-- VIEWPORT -->
+            <div class="viewport-container">
+                <div class="scanner-frame">
+                    <div class="corner tl"></div>
+                    <div class="corner tr"></div>
+                    <div class="corner bl"></div>
+                    <div class="corner br"></div>
+
+                    <div class="scan-overlay" id="scan-overlay">
+                        <div class="grid-lines"></div>
+                        <div class="laser-bar"></div>
+                        <div class="processing-msg">ANALYZING SURFACE TOPOLOGY... <span id="scan-progress">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="media-layer">
+                        <video id="camera-feed" autoplay playsinline muted></video>
+                        <div id="image-preview" class="image-preview">
+                            <!-- Image inserted via JS -->
+                            <button id="btn-remove-img" class="btn-remove" onclick="app.resetUpload()">
+                                ✕ REMOVE IMAGE
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="viz-overlay" id="viz-results" style="display:none;">
+                        <!-- JS will inject SVG markers here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTS DASHBOARD -->
+            <div class="dashboard-panel" id="results-panel">
+                <div class="panel-header">
+                    <h3>DIAGNOSTIC TELEMETRY</h3>
+                    <div class="live-indicator">LIVE</div>
+                </div>
+
+
+                <div class="metrics-grid">
+                    <!-- Gauge 1: Severity -->
+                    <div class="metric-card">
+                        <label>DAMAGE CLASS</label>
+                        <div class="value-large text-warning" id="res-severity">--</div>
+                        <div class="bar-chart">
+                            <div class="bar-fill" id="bar-severity" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Gauge 2: Length (Primary) -->
+                    <div class="metric-card">
+                        <label>MAX CRACK LENGTH</label>
+                        <div class="value-large" id="res-length">-- <small>mm</small></div>
+                    </div>
+
+                    <!-- Gauge 3: Risk Score -->
+                    <div class="metric-card">
+                        <label>STRUCTURAL RISK</label>
+                        <div class="radial-gauge">
+                            <svg viewBox="0 0 36 36">
+                                <path class="circle-bg"
+                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle" id="risk-circle" stroke-dasharray="0, 100"
+                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="percentage" id="res-score">0%</div>
+                        </div>
+                    </div>
+
+                    <!-- Spalling / Count -->
+                    <div class="metric-card">
+                        <label>DETECTION SUMMARY</label>
+                        <div class="value-med" id="res-spalling">WAITING FOR DATA</div>
+                    </div>
+                </div>
+
+                <!-- NEW: Detailed Findings Table -->
+                <div class="details-panel" id="details-panel" style="display:none;">
+                    <div class="details-header">
+                        <h4>DETAILED FINDINGS</h4>
+                        <div class="filters">
+                            <select id="filter-type" onchange="app.filterResults()">
+                                <option value="ALL">All Types</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="crack-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>TYPE</th>
+                                    <th>SEVERITY</th>
+                                    <th>LENGTH</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crack-table-body">
+                                <!-- JS Populates Here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="remediation-box">
+                    <h4>PRIMARY RECOMMENDATION</h4>
+                    <div id="res-repair" class="typing-effect">--</div>
+                </div>
+
+                <button id="btn-report" class="btn-secondary" disabled onclick="app.generatePDF()">
+                    GENERATE ENGINEERING REPORT (PDF)
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>© 2025 CD PRO | Structural Crack & Damage Forensics</p>
+        <p class="sub-footer">Certified Civil Inspection Tool – Building Safety, Structural Integrity & Engineering
+            Compliance</p>
+        <p class="citation">BRITISH STANDARD BS 8110-3:1985 Structural use of concrete</p>
+    </footer>
+
+    <!-- PRINT REPORT TEMPLATE (Hidden from screen) -->
+    <div id="print-report" class="print-only">
+        <div class="report-header">
+            <div class="report-logo">
+                <h1>CD PRO</h1>
+                <p>FORENSIC ENGINEERING REPORT</p>
+            </div>
+            <div class="report-meta">
+                <p><strong>REPORT ID:</strong> <span id="rpt-id">#CD-0000</span></p>
+                <p><strong>DATE:</strong> <span id="rpt-date">--</span></p>
+                <p><strong>INSPECTOR:</strong> <span id="rpt-inspector">A. I. SYSTEM</span></p>
+            </div>
+        </div>
+
+        <div class="report-body">
+            <div class="site-photo-section">
+                <h3>SITE INSPECTION CAPTURE</h3>
+                <div class="photo-frame">
+                    <img id="rpt-image" src="" alt="Evidence">
+                </div>
+            </div>
+
+            <div class="analysis-table">
+                <h3>STRUCTURAL INTEGRITY ANALYSIS</h3>
+                <table id="rpt-table-main">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>CRACK TYPE</th>
+                            <th>DIMENSIONS (LxW)</th>
+                            <th>SEVERITY</th>
+                            <th>RISK</th>
+
+                        </tr>
+                    </thead>
+                    <tbody id="rpt-table-body">
+                        <!-- JS Populates -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="notes-section">
+                <h3>ENGINEERING RECOMMENDATIONS</h3>
+                <div class="note-box" id="rpt-recommendation">
+                    --
+                </div>
+            </div>
+
+            <div class="treatment-section">
+                <h3>MAJOR DEFECT TREATMENT PROCEDURE (BS 8110-3)</h3>
+                <div id="rpt-treatment-summary">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="compliance-note">
+                    <strong>COMPLIANCE REFERENCE:</strong>
+                    <p>Analysis performed in accordance with ACI 224R-01 (Control of Cracking in Concrete Structures)
+                        and Eurocode 2 Durability Clause 4. Assessment is based on surface topology and optical
+                        recognition.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-footer">
+            <div class="signature-line">
+                <span>AUTHORIZED INSPECTOR SIGNATURE</span>
+            </div>
+            <p>CD PRO – Precision Structural Crack Analytics. Generated automatically. Verify with physical instruments.
+            </p>
+            <p class="citation-small">Reference: BRITISH STANDARD BS 8110-3:1985 Structural use of concrete</p>
+        </div>
+    </div>
+
+    <script src="crack_database.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

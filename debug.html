@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>DEBUG MODE</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+        }
+
+        #error-log {
+            background: rgba(0, 0, 0, 0.8);
+            color: #ff5555;
+            padding: 20px;
+            border: 1px solid red;
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+
+        .status.ok {
+            background: #00FF92;
+            color: black;
+        }
+
+        .status.fail {
+            background: #ff5555;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="error-log"></div>
+    <h1>System Diagnostic</h1>
+
+    <div id="css-check" class="status fail">CSS: NOT LOADED (Background should be dark)</div>
+    <div id="db-check" class="status fail">DATABASE A: LOADING...</div>
+    <div id="js-check" class="status fail">LOGIC B: LOADING...</div>
+
+    <script>
+        // Error Handler
+        window.onerror = function (msg, url, line) {
+            const log = document.getElementById('error-log');
+            log.style.display = 'block';
+            log.innerHTML += `<div><strong>ERROR:</strong> ${msg}<br><small>${url}:${line}</small></div>`;
+            return false;
+        };
+
+        // CSS Check
+        window.addEventListener('load', () => {
+            const bg = window.getComputedStyle(document.body).backgroundColor;
+            const cssStatus = document.getElementById('css-check');
+            // rgb(26, 26, 26) is #1a1a1a
+            if (bg === 'rgb(26, 26, 26)' || bg === '#1a1a1a') {
+                cssStatus.className = 'status ok';
+                cssStatus.innerText = 'CSS: VERIFIED (Dark Theme Active)';
+            } else {
+                cssStatus.innerText = 'CSS: FAILED (Background is ' + bg + ')';
+            }
+        });
+    </script>
+
+    <script src="crack_database.js"
+        onload="document.getElementById('db-check').className='status ok'; document.getElementById('db-check').innerText='DATABASE A: LOADED'"></script>
+    <script src="script.js"
+        onload="document.getElementById('js-check').className='status ok'; document.getElementById('js-check').innerText='LOGIC B: LOADED'"></script>
+
+</body>
+
+</html>

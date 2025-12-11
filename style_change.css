@@ -1,0 +1,26 @@
+/* Change Image Floating Button (matches btn-remove) */
+.btn-change {
+    position: absolute;
+    top: 10px;
+    right: 140px;
+    /* Positioned to the left of Remove */
+    background: rgba(0, 123, 255, 0.9);
+    /* Blue */
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 20;
+    display: none;
+    /* Hidden by default */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    transition: all 0.2s ease;
+}
+
+.btn-change:hover {
+    background: #0069d9;
+    transform: scale(1.05);
+}
